@@ -1,4 +1,7 @@
 #include <mockturtle/mockturtle.hpp>
+#include <mockturtle/networks/mig.hpp>
+#include <mockturtle/views/depth_view.hpp>
+#include <mockturtle/views/fanout_view.hpp>
 #include <lorina/aiger.hpp>
 
 #include <lorina/diagnostics.hpp>
@@ -71,8 +74,21 @@ int main( int argc, char* argv[] )
     mig_network mig = map( aig, exact_lib, ps );
 
     /* Optimize and clean up the network */
-    // functional_reduction( mig );
-    // mig = cleanup_dangling( mig );
+    functional_reduction( mig );
+    mig = cleanup_dangling( mig );
+    
+    resubstitution_params mig_ps;
+    resubstitution_stats st;
+    mig_ps.max_pis = 8u;
+    mig_ps.max_inserts = 1u;
+    mig_ps.progress = true;
+
+    depth_view depth_mig{ mig };
+    fanout_view fanout_mig{ depth_mig };
+
+    uint32_t const size_before = fanout_mig.num_gates();
+    mig_resubstitution( fanout_mig, mig_ps, &st );
+    mig = cleanup_dangling( mig );
     // mig_resubstitution( mig );
     // mig = cleanup_dangling( mig );
 
@@ -84,6 +100,8 @@ int main( int argc, char* argv[] )
     write_verilog( mig, out_filename);
 
     std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
+    std::cout << "Output file is: ";
+    std::cout << out_filename;
     std::cout << "\n********** END **********\n\n";
 
 }
