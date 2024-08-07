@@ -1,7 +1,7 @@
 build/
 build-*/
 .vscode/
-examples/
+# examples/
 
 **/*~
 **/.DS_Store
