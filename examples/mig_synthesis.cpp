@@ -26,6 +26,8 @@ int main( int argc, char* argv[] )
     return -1;
   }
   
+  std::cout << "\n\n********** Starting Mokturtle-based MIG Synthesis Program **********\n";
+
   std::string in_filename( argv[1] );
   std::string out_filename( argv[2] );
   std::string filename_trimed;
@@ -42,6 +44,12 @@ int main( int argc, char* argv[] )
       fmt::print( "[e] Could not read aig input file `{}`\n", in_filename );
       return -1;
     }
+    else
+    {
+      std::cout << "File ";
+      std::cout << in_filename;
+      std::cout << " has successfully been read.\nProcessing MIG based synthesis ...\n";
+    }
   }
   else
   {
@@ -50,9 +58,6 @@ int main( int argc, char* argv[] )
     return -1;
   }
 
-
-    /* Read in or create an AIG network */
-    // aig_network aig = ...;
 
     /* Map AIG into MIG using an exact database */
     mig_npn_resynthesis resyn{ true };
@@ -77,5 +82,8 @@ int main( int argc, char* argv[] )
 
     /* Write out the optimized MIG */
     write_verilog( mig, out_filename);
+
+    std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
+    std::cout << "\n********** END **********\n\n";
 
 }
