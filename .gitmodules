@@ -1,0 +1,3 @@
+[submodule "lib/abc_static"]
+	path = lib/abc_static
+	url = https://github.com/berkeley-abc/abc.git

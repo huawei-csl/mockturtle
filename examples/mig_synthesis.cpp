@@ -3,21 +3,12 @@
 #include <mockturtle/views/depth_view.hpp>
 #include <mockturtle/views/fanout_view.hpp>
 #include <lorina/aiger.hpp>
+#include <mockturtle/algorithms/node_resynthesis/sop_factoring.hpp>
 
 #include <lorina/diagnostics.hpp>
 
 
 using namespace mockturtle;
-
-
-// class diagnostics : public lorina::diagnostic_consumer
-// {
-// public:
-//   void handle_diagnostic( lorina::diagnostic_level level, std::string const& message ) const override
-//   {
-//     std::cout << message;
-//   }
-// }; /* diagnostics */
 
 
 int main( int argc, char* argv[] )
@@ -29,7 +20,7 @@ int main( int argc, char* argv[] )
     return -1;
   }
   
-  std::cout << "\n\n********** Starting Mokturtle-based MIG Synthesis Program **********\n";
+  std::cout << "\n\n********** Starting Mokturtle-based MIG Synthesis **********\n";
 
   std::string in_filename( argv[1] );
   std::string out_filename( argv[2] );
@@ -61,11 +52,9 @@ int main( int argc, char* argv[] )
     return -1;
   }
 
-
     /* Map AIG into MIG using an exact database */
     mig_npn_resynthesis resyn{ true };
     exact_library<mig_network> exact_lib( resyn );
-    // mig_network mig = map( ntk, db );
 
     /* perform graph mapping */
     map_params ps;
@@ -73,24 +62,59 @@ int main( int argc, char* argv[] )
     ps.required_time = std::numeric_limits<double>::max();
     mig_network mig = map( aig, exact_lib, ps );
 
-    /* Optimize and clean up the network */
-    functional_reduction( mig );
-    mig = cleanup_dangling( mig );
-    
-    resubstitution_params mig_ps;
-    resubstitution_stats st;
-    mig_ps.max_pis = 8u;
-    mig_ps.max_inserts = 1u;
-    mig_ps.progress = true;
+    std::cout << "AIG network has been mapped as MIG network." << std::endl;
 
-    depth_view depth_mig{ mig };
-    fanout_view fanout_mig{ depth_mig };
+    // explorer
 
-    uint32_t const size_before = fanout_mig.num_gates();
-    mig_resubstitution( fanout_mig, mig_ps, &st );
-    mig = cleanup_dangling( mig );
-    // mig_resubstitution( mig );
-    // mig = cleanup_dangling( mig );
+    int num_iterations = 3;
+    for (int i = 0; i < num_iterations ; ++i) {
+
+      std::cout << "Running synthesis iteration " << i << std::endl;
+      // Perform Structural Hashing: This simplifies the MIG by merging structurally equivalent nodes.
+      // mockturtle::structural_hashing(mig);
+
+      // Optimize with Functional Reduction: Use the functional reduction to simplify the logic by removing redundant gates.
+      functional_reduction_params fun_redu_ps;
+      fun_redu_ps.max_iterations = 0;
+      fun_redu_ps.num_patterns = 512;
+      fun_redu_ps.progress = false;
+      functional_reduction( mig, fun_redu_ps );
+      mig = cleanup_dangling( mig );
+      
+      // MIG Balancing: This balances the MIG to optimize the depth, which is crucial for delay optimization.
+      // lut_map_params balancing_ps;
+      // ps.cut_enumeration_ps.cut_size = 4u;
+      // lut_map_stats balancing_st;
+      // mig = esop_balancing( mig, balancing_ps, &balancing_st );
+
+      // Apply Resubstitution: Resubstitution attempts to replace parts of the network with simpler sub-networks, reducing gate count.
+      resubstitution_params resub_ps;
+      resubstitution_stats resub_st;
+      resub_ps.max_pis = 8u;
+      resub_ps.max_inserts = 2u;
+      resub_ps.progress = false;
+      
+      depth_view depth_mig{ mig };
+      fanout_view fanout_mig{ depth_mig };
+
+      mig_resubstitution( fanout_mig, resub_ps, &resub_st );
+      fanout_mig = cleanup_dangling( fanout_mig );
+      mig = fanout_mig;
+
+      //Carry out Refactoring: This process can identify and replace certain sub-networks with more optimized structures.
+      // sop_factoring<mig_network> mig_resyn;
+      // refactoring_params refactor_ps;
+      // refactoring_stats refactor_st;
+      // refactoring( mig, mig_resyn );
+      // mig = cleanup_dangling( mig );
+      // mig = fanout_mig;
+
+      std::cout << "Number of nodes: " << mig.num_gates() << " | Estimated gain: " << resub_st.estimated_gain << std::endl;
+    }
+
+    // Carry out Refactoring: This process can identify and replace certain sub-networks with more optimized structures.
+    // refactoring( fanout_mig, resyn );
+    // fanout_mig = cleanup_dangling( fanout_mig );
 
     /* Create a miter network and check equivalence */
     aig_network miter_ntk = *miter<aig_network>( aig, mig );
