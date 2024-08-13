@@ -66,7 +66,7 @@ int main( int argc, char* argv[] )
 
     explorer_params exp_ps;
     explorer_stats exp_st;
-    exp_ps.num_restarts = 5;
+    exp_ps.num_restarts = 120;
     exp_ps.random_seed = 3252;
     exp_ps.max_steps_no_impr = 50;
     exp_ps.timeout = 3000;
