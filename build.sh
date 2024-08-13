@@ -1,5 +1,16 @@
 #!/bin/bash
 mkdir build
-cd build
-cmake ..
+
+# Build ABC static library
+pushd ext/abc
+make -j ABC_USE_NAMESPACE=abc ABC_USE_NO_READLINE=1 ABC_USE_NO_CUDD=1 libabc.a
+popd
+
+mkdir lib/abc_static
+cp ext/abc/libabc.a lib/abc_static/.
+
+# Build required mockturtle executables
+pushd build
+cmake -DENABLE_ABC=ON ..
 make -j mig_synthesis
+make -j mig_synthesis_explorer
