@@ -1,3 +1,0 @@
-[submodule "lib/abc_static"]
-	path = lib/abc_static
-	url = https://github.com/lsils/abc-staticlib.git
