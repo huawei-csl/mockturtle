@@ -66,10 +66,10 @@ int main( int argc, char* argv[] )
 
     explorer_params exp_ps;
     explorer_stats exp_st;
-    exp_ps.num_restarts = 120;
+    exp_ps.num_restarts = 10;
     exp_ps.random_seed = 3252;
     exp_ps.max_steps_no_impr = 50;
-    exp_ps.timeout = 3000;
+    exp_ps.timeout = 100;
     exp_ps.compressing_scripts_per_step = 3;
     exp_ps.verbose = true;
     //ps.very_verbose = true;

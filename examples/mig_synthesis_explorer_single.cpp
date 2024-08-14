@@ -1,0 +1,130 @@
+#include <mockturtle/mockturtle.hpp>
+#include <mockturtle/networks/mig.hpp>
+#include <mockturtle/views/depth_view.hpp>
+#include <mockturtle/views/fanout_view.hpp>
+#include <lorina/aiger.hpp>
+#include <mockturtle/algorithms/node_resynthesis/sop_factoring.hpp>
+
+#include <lorina/diagnostics.hpp>
+
+#include <mockturtle/algorithms/explorer.hpp>
+
+#include <cstdlib> // for atoi
+
+using namespace mockturtle;
+
+
+int main( int argc, char* argv[] )
+{
+    if ( argc != 4 )
+  {
+    std::cout << "[e] Please give exactly three arguments:" << std::endl;
+    std::cout << "    1) which is the AIGER file to be optimized" << std::endl;
+    std::cout << "    2) output verilog netlist aboslute filepath" << std::endl;
+    std::cout << "    3) random seed to be used for the run" << std::endl;
+    std::cout << "    For example: ./synthesis_mig test.aig out.v 3252" << std::endl;
+    return -1;
+  }
+  
+  std::cout << "\n\n********** Starting Mokturtle-based MIG Synthesis **********\n";
+
+  std::string in_filename( argv[1] );
+  std::string out_filename( argv[2] );
+  u_int32_t input_random_seed = std::stoul(argv[3]); // or atoi(argv[3])
+  std::string filename_trimed;
+  aig_network aig;
+
+  lorina::text_diagnostics consumer;
+  lorina::diagnostic_engine diag( &consumer );
+  
+  if ( in_filename.size() > 4 && in_filename.substr( in_filename.size() - 4, 4 ) == ".aig" )
+  {
+    filename_trimed = in_filename.substr( 0, in_filename.size() - 4 );
+    if ( lorina::read_aiger( in_filename, aiger_reader( aig ), &diag ) != lorina::return_code::success )
+    {
+      fmt::print( "[e] Could not read aig input file `{}`\n", in_filename );
+      return -1;
+    }
+    else
+    {
+      std::cout << "File ";
+      std::cout << in_filename;
+      std::cout << " has successfully been read.\nProcessing MIG based synthesis ...\n";
+    }
+  }
+  else
+  {
+    std::cout << "[e] Argument does not end with `.aig` or `.v`\n";
+    std::cout << "[i] Usage: ./synthesis_mig [AIGER in_filepath] [VERILOG out_filepath] \n";
+    return -1;
+  }
+
+    /* Map AIG into MIG using an exact database */
+    mig_npn_resynthesis resyn{ true };
+    exact_library<mig_network> exact_lib( resyn );
+
+    /* perform graph mapping */
+    map_params ps;
+    ps.skip_delay_round = true;
+    ps.required_time = std::numeric_limits<double>::max();
+    mig_network mig = map( aig, exact_lib, ps );
+
+    explorer_params exp_ps;
+    explorer_stats exp_st;
+    exp_ps.num_restarts = 1;
+    exp_ps.random_seed = input_random_seed;
+    exp_ps.max_steps_no_impr = 50;
+    exp_ps.timeout = 100;
+    exp_ps.compressing_scripts_per_step = 3;
+    exp_ps.verbose = true;
+    //ps.very_verbose = true;
+
+    mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+    depth_view d( mig );
+
+    
+    /* Create a miter network and check equivalence */
+    aig_network miter_ntk = *miter<aig_network>( aig, mig );
+    bool equivalent = *equivalence_checking( miter_ntk );
+    assert( equivalent );
+
+    // Perform final optimizations?
+    // aqfp_assumptions_legacy aqfp_ps;
+    // aqfp_ps.splitter_capacity = 4;
+    // aqfp_ps.branch_pis = true;
+    // aqfp_ps.balance_pis = true;
+    // aqfp_ps.balance_pos = true;
+
+    // buffer_insertion_params bps;
+    // bps.assume = legacy_to_realistic( aqfp_ps );
+    // bps.scheduling = buffer_insertion_params::better_depth;
+    // bps.optimization_effort = buffer_insertion_params::until_sat;
+    // buffer_insertion buf_inst( mig, bps );
+
+    // buffered_mig_network buffered_mig;
+    // auto num_buffers = buf_inst.run( buffered_mig );
+    // auto JJ_depth = buf_inst.depth();
+    // auto JJ_count = mig.num_gates() * 6 + num_buffers * 2;
+    // auto JJ_EDP = JJ_depth * JJ_count;
+    // bool bv = verify_aqfp_buffer( buffered_mig, bps.assume, buf_inst.pi_levels() );
+
+    // std::cout << "num_buffers : " << num_buffers << std::endl;
+    // std::cout << "JJ_depth    : " << JJ_depth << std::endl;
+    // std::cout << "JJ_count    : " << JJ_count << std::endl;
+    // std::cout << "JJ_EDP      : " << JJ_EDP << std::endl;
+    // std::cout << "bv          : " << bv << std::endl;
+    // bool cec = abc_cec_impl( buffered_mig, benchmark_aqfp_path( benchmark ) );
+    // Carry out Refactoring: This process can identify and replace certain sub-networks with more optimized structures.
+    // refactoring( fanout_mig, resyn );
+    // fanout_mig = cleanup_dangling( fanout_mig );
+
+
+    /* Write out the optimized MIG */
+    write_verilog( mig, out_filename);
+
+    std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
+    std::cout << "Output file is: ";
+    std::cout << out_filename;
+    std::cout << "\n********** END **********\n\n";
+
+}
