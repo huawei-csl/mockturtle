@@ -13,5 +13,5 @@ cp ext/abc/libabc.a lib/abc_static/.
 pushd build
 cmake -DCMAKE_BUILD_TYPE=Release -DENABLE_ABC=ON ..
 make -j mig_synthesis_explorer_single
-make -j mig_synthesis_explorer
-make -j mig_synthesis
+# make -j mig_synthesis_explorer
+# make -j mig_synthesis
