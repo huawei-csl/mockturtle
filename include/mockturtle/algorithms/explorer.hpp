@@ -163,7 +163,8 @@ public:
         best_cost = new_cost;
       }
       if ( _ps.verbose )
-        fmt::print( "[i] best cost in restart {}: {}, overall best cost: {}\n", i, new_cost, best_cost );
+        fmt::print( "[i] best cost in restart {}: {}\n", i, new_cost);
+        fmt::print( "overall best cost: {}\n", best_cost );
     }
     return best;
   }
