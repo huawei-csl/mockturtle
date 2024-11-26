@@ -75,6 +75,10 @@ struct explorer_params
    * network (including the first iteration). */
   uint32_t num_restarts{1u};
 
+  int32_t script_id{0u};
+
+  uint32_t compress_decompress_flag{0u};
+
   /*! \brief Initial random seed used to generate random seeds randomly. */
   uint32_t random_seed{0u};
 
@@ -181,16 +185,22 @@ private:
     Ntk best = ntk.clone();
     auto best_cost = init_cost;
     uint32_t last_update{0u};
+    uint32_t steps_exectuted{0u};
     for ( auto i = 0u; i < _ps.max_steps; ++i )
     {
+      steps_exectuted = i;
     #if explorer_debug
       Ntk backup = ntk.clone();
     #endif
 
       {
         stopwatch t( elapsed_time );
-        decompress( ntk, rnd, i );
-        compress( ntk, rnd, i );
+        if (!(_ps.compress_decompress_flag & 0x2)){
+          decompress( ntk, rnd, i );
+        }
+        if (!(_ps.compress_decompress_flag & 0x1)){
+          compress( ntk, rnd, i );
+        }
       }
       auto new_cost = call_with_stopwatch( _st.time_evaluate, [&](){ return cost( ntk ); } );
       if ( _ps.very_verbose )
@@ -229,6 +239,7 @@ private:
         break;
       }
     }
+    std::cout << "Steps executed: " << steps_exectuted+1 << std::endl;
     std::cout << std::flush;
     ntk = best;
     return best_cost;
@@ -238,14 +249,21 @@ private:
   {
     std::uniform_real_distribution<> dis( 0.0, total_weights_dec );
     float r = dis( rnd );
-    for ( auto it = decompressing_scripts.rbegin(); it != decompressing_scripts.rend(); ++it )
-    {
-      if ( r >= it->second )
-      {
-        it->first( ntk, i, rnd() );
-        break;
-      }
+    if ( _ps.script_id == -1 ) {
+      for ( auto it = decompressing_scripts.rbegin(); it != decompressing_scripts.rend(); ++it )
+        {
+          if ( r >= it->second )
+          {
+            it->first( ntk, i, rnd() );
+            break;
+          }
+        }
     }
+    else
+    {
+      decompressing_scripts[0].first( ntk, i, _ps.random_seed ); // there is only one decompression script
+    }
+    
   }
 
   void compress( Ntk& ntk, RandEngine& rnd, uint32_t i )
@@ -253,17 +271,24 @@ private:
     std::uniform_real_distribution<> dis( 0.0, total_weights_com );
     for ( auto j = 0u; j < _ps.compressing_scripts_per_step; ++j )
     {
-      float r = dis( rnd );
-      for ( auto it = compressing_scripts.rbegin(); it != compressing_scripts.rend(); ++it )
-      {
-        if ( r >= it->second )
+      if (_ps.script_id == -1){
+        float r = dis( rnd );
+        for ( auto it = compressing_scripts.rbegin(); it != compressing_scripts.rend(); ++it )
         {
-          it->first( ntk, i, rnd() );
-          break;
+          if ( r >= it->second )
+          {
+            it->first( ntk, i, rnd() );
+            break;
+          }
         }
       }
+      else
+      {
+        compressing_scripts[_ps.script_id].first( ntk, i, _ps.random_seed);
+      }        
     }
   }
+  
 
 private:
   const explorer_params _ps;

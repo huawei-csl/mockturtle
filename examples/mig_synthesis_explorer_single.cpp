@@ -10,22 +10,46 @@
 #include <mockturtle/algorithms/explorer.hpp>
 
 #include <cstdlib> // for atoi
+//#include <cstdint> // for uint32_t
 
 using namespace mockturtle;
 
 
 int main( int argc, char* argv[] )
 {
-    if ( argc != 4 )
+  if ( (argc != 4) && (argc != 8))
   {
     std::cout << "[e] Please give exactly three arguments:" << std::endl;
     std::cout << "    1) which is the AIGER file to be optimized" << std::endl;
     std::cout << "    2) output verilog netlist aboslute filepath" << std::endl;
     std::cout << "    3) random seed to be used for the run" << std::endl;
     std::cout << "    For example: ./synthesis_mig test.aig out.v 3252" << std::endl;
+    // second option
+    std::cout << "    1) which is the AIGER file to be optimized" << std::endl;
+    std::cout << "    2) output verilog netlist aboslute filepath" << std::endl;
+    std::cout << "    3) random seed to be used for the run" << std::endl;
+    std::cout << "    4) script_id" << std::endl;
+    std::cout << "    5) max_steps" << std::endl;
+    std::cout << "    6) compressing scripts per step" << std::endl;
+    std::cout << "    7) compress_decompress_flag (0x1: suppress compression, 0x2: suppress decompression)" << std::endl;
+    std::cout << "    For example: ./synthesis_mig test.aig out.v 3252 1 15 3 0" << std::endl;
+
     return -1;
   }
-  
+
+  uint32_t script_id = -1;
+  uint32_t compressing_scripts_per_step = 3;
+  uint32_t compress_decompress_flag = 0x0;
+  uint32_t max_steps = 100000u;
+
+  if ( argc == 8 )
+  {
+    script_id = std::stoi( argv[4] );
+    max_steps = std::stoul(argv[5]);
+    compressing_scripts_per_step = std::stoul(argv[6]);
+    compress_decompress_flag = std::stoul(argv[7]);
+  }
+
   std::cout << "\n\n********** Starting Mokturtle-based MIG Synthesis **********\n";
 
   std::string in_filename( argv[1] );
@@ -75,8 +99,11 @@ int main( int argc, char* argv[] )
     exp_ps.random_seed = input_random_seed;
     exp_ps.max_steps_no_impr = 50;
     exp_ps.timeout = 300;
-    exp_ps.compressing_scripts_per_step = 3;
+    exp_ps.compressing_scripts_per_step = compressing_scripts_per_step;
     exp_ps.verbose = true;
+    exp_ps.script_id = script_id;
+    exp_ps.compress_decompress_flag = compress_decompress_flag;
+    exp_ps.max_steps = max_steps;
     //ps.very_verbose = true;
 
     mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
