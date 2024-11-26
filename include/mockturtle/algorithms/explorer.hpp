@@ -817,13 +817,14 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
       2 + (i % 5),
       ((rand >> 2) & 0x1) ? "; &fx; &st" : "");
     aig = call_abc_script( aig, script );
-
+    
     mig_npn_resynthesis resyn2{ true };
     exact_library<mig_network> exact_lib( resyn2 );
     map_params mps;
     mps.skip_delay_round = true;
     mps.required_time = std::numeric_limits<double>::max();
     _ntk = map( aig, exact_lib, mps );
+    printf( "Decompression 0 done with rand %i\n", rand );
   } );
 
   expl.add_compressing_script( []( Ntk& _ntk, uint32_t i, uint32_t rand ){
@@ -837,6 +838,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     mps.skip_delay_round = true;
     mps.required_time = std::numeric_limits<double>::max();
     _ntk = map( aig, exact_lib, mps );
+    printf( "Compression 0 done with rand %i\n", rand );
   } );
 
   expl.add_compressing_script( []( Ntk& _ntk, uint32_t i, uint32_t rand ){
@@ -848,6 +850,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     mps.area_flow_rounds = 1;
     mps.enable_logic_sharing = rand & 0x1; /* high-effort remap */
     _ntk = map( _ntk, exact_lib, mps );
+    printf( "Compression 1 done with rand %i\n", rand );
   } );
 
   expl.add_compressing_script( []( Ntk& _ntk, uint32_t i, uint32_t rand ){
@@ -857,6 +860,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     fanout_view fanout_mig{ depth_mig };
     mig_resubstitution2( fanout_mig, rps );
     _ntk = cleanup_dangling( _ntk );
+    printf( "Compression 2 done with rand %i\n", rand );
   } );
 
   // balancing
@@ -865,6 +869,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     balancing_params bps;
     bps.cut_enumeration_ps.cut_size = 6u;
     _ntk = balancing( _ntk, {balance_fn}, bps );
+    printf( "Compression 3 done with rand %i\n", rand );
   } );
 
   // algebraic depth optimization
@@ -872,6 +877,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     depth_view depth_mig{ _ntk };
     mig_algebraic_depth_rewriting( depth_mig );
     _ntk = cleanup_dangling( _ntk );
+    printf( "Compression 4 done with rand %i\n", rand );
   } );
 
   auto res = expl.run( ntk );
