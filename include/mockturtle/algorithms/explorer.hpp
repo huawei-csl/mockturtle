@@ -155,6 +155,12 @@ public:
 
     RandEngine rnd( _ps.random_seed );
     auto init_cost = call_with_stopwatch( _st.time_evaluate, [&](){ return cost( ntk ); } );
+
+    if ( _ps.max_steps != 10000 ){
+      init_cost = 1e9;
+      std::cout << "Initial cost set to: " << init_cost << std::endl;
+    }
+
     Ntk best = ntk.clone();
     auto best_cost = init_cost;
     for ( auto i = 0u; i < _ps.num_restarts; ++i )
