@@ -156,8 +156,8 @@ public:
     RandEngine rnd( _ps.random_seed );
     auto init_cost = call_with_stopwatch( _st.time_evaluate, [&](){ return cost( ntk ); } );
 
-    if ( _ps.max_steps != 10000 ){
-      init_cost = 1e9;
+    if ( _ps.script_id != -1 ){
+      init_cost = 1e9; // set to high value such we always update the logicr
       std::cout << "Initial cost set to: " << init_cost << std::endl;
     }
 
@@ -820,7 +820,7 @@ mig_network deepsyn_aqfp( mig_network const& ntk, explorer_params const ps = {},
     std::string script = fmt::format(
       "&dch{}; &if -a -K {}; &mfs -e -W 20 -L 20{}",
       (rand & 0x1) ? " -f" : "",
-      2 + (i % 5),
+      2 + ((rand >> 3) % 5),
       ((rand >> 2) & 0x1) ? "; &fx; &st" : "");
     aig = call_abc_script( aig, script );
     
