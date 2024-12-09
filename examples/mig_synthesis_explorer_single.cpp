@@ -151,11 +151,13 @@ int main( int argc, char* argv[] )
     /* Write out the optimized MIG */
     write_verilog( mig, out_filename);
 
+
     // replace *.v with *.aig in out_filename
     out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
     out_filename_aig += ".aig";
 
-    write_aiger( mig, out_filename_aig );
+    aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
+    write_aiger( aig_out, out_filename_aig );
 
     std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
     std::cout << "Output file is: ";
