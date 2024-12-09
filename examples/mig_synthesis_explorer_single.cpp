@@ -54,6 +54,8 @@ int main( int argc, char* argv[] )
 
   std::string in_filename( argv[1] );
   std::string out_filename( argv[2] );
+  std::string out_filename_aig;
+
   u_int32_t input_random_seed = std::stoul(argv[3]); // or atoi(argv[3])
   std::string filename_trimed;
   aig_network aig;
@@ -149,9 +151,15 @@ int main( int argc, char* argv[] )
     /* Write out the optimized MIG */
     write_verilog( mig, out_filename);
 
+    // replace *.v with *.aig in out_filename
+    out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
+    out_filename_aig += ".aig";
+
+    write_aiger( mig, out_filename_aig );
+
     std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
     std::cout << "Output file is: ";
-    std::cout << out_filename;
+    std::cout << out_filename << " and " << out_filename_aig;
     std::cout << "\n********** END **********\n\n";
 
 }
