@@ -17,7 +17,7 @@ using namespace mockturtle;
 
 int main( int argc, char* argv[] )
 {
-  if ( (argc != 4) && (argc != 8))
+  if ( (argc != 4) && (argc != 8) && (argc != 9) )
   {
     std::cout << "[e] Please give exactly three arguments:" << std::endl;
     std::cout << "    1) which is the AIGER file to be optimized" << std::endl;
@@ -42,7 +42,7 @@ int main( int argc, char* argv[] )
   uint32_t compress_decompress_flag = 0x0;
   uint32_t max_steps = 100000u;
 
-  if ( argc == 8 )
+  if ( argc == 8 || argc == 9 )
   {
     script_id = std::stoi( argv[4] );
     max_steps = std::stoul(argv[5]);
@@ -147,6 +147,12 @@ int main( int argc, char* argv[] )
     // refactoring( fanout_mig, resyn );
     // fanout_mig = cleanup_dangling( fanout_mig );
 
+    auto gates = mig.num_gates();
+    auto depth = d.depth();
+
+    // print gates and depth
+    std::cout << "Gates: " << gates << "\n";
+    std::cout << "Depth: " << depth << "\n";
 
     /* Write out the optimized MIG */
     write_verilog( mig, out_filename);
@@ -159,9 +165,59 @@ int main( int argc, char* argv[] )
     aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
     write_aiger( aig_out, out_filename_aig );
 
+    // continue running the script
+
     std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
-    std::cout << "Output file is: ";
+    std::cout << "Output files are: ";
     std::cout << out_filename << " and " << out_filename_aig;
     std::cout << "\n********** END **********\n\n";
+
+    if (argc == 9)
+    {
+      // until user select 'n'
+      while(true) {
+        // ask the user if they want to continue running the script
+        std::string user_input;
+        std::cout << "Do you want to continue running the script? (y/n): ";
+        std::cin >> user_input;
+        if (user_input == "y")
+        {
+          std::string seed;
+          std::cout << "Please enter the random seed to be used for the run: ";
+          std::cin >> seed;
+
+          // decompress compress  flag
+          std::string compress_decompress_flag;
+          std::cout << "Please enter the compress_decompress_flag (0x1: suppress compression, 0x2: suppress decompression): ";
+          std::cin >> compress_decompress_flag;
+
+          // script_id
+          std::string script_id;
+          std::cout << "Please enter the script_id: ";
+          std::cin >> script_id;
+
+          exp_ps.random_seed = std::stoul(seed);
+          exp_ps.script_id = std::stoul(script_id);
+          exp_ps.compress_decompress_flag = std::stoul(compress_decompress_flag);
+
+          mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+
+          auto gates = mig.num_gates();
+          auto depth = d.depth();
+
+          // print gates and depth
+          std::cout << "Gates: " << gates << "\n";
+          std::cout << "Depth: " << depth << "\n";
+      }
+      else
+      {
+        break;
+      }
+    }
+   
+     
+      //
+      return 0;
+    }
 
 }
