@@ -108,92 +108,98 @@ int main( int argc, char* argv[] )
     exp_ps.max_steps = max_steps;
     //ps.very_verbose = true;
 
-    mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
-    depth_view d( mig );
+    if (argc != 9) // do one pass
+    {
+      mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+      depth_view d( mig );
 
-    
-    /* Create a miter network and check equivalence */
-    aig_network miter_ntk = *miter<aig_network>( aig, mig );
-    bool equivalent = *equivalence_checking( miter_ntk );
-    assert( equivalent );
+      
+      /* Create a miter network and check equivalence */
+      aig_network miter_ntk = *miter<aig_network>( aig, mig );
+      bool equivalent = *equivalence_checking( miter_ntk );
+      assert( equivalent );
 
-    // Perform final optimizations?
-    // aqfp_assumptions_legacy aqfp_ps;
-    // aqfp_ps.splitter_capacity = 4;
-    // aqfp_ps.branch_pis = true;
-    // aqfp_ps.balance_pis = true;
-    // aqfp_ps.balance_pos = true;
+      // Perform final optimizations?
+      // aqfp_assumptions_legacy aqfp_ps;
+      // aqfp_ps.splitter_capacity = 4;
+      // aqfp_ps.branch_pis = true;
+      // aqfp_ps.balance_pis = true;
+      // aqfp_ps.balance_pos = true;
 
-    // buffer_insertion_params bps;
-    // bps.assume = legacy_to_realistic( aqfp_ps );
-    // bps.scheduling = buffer_insertion_params::better_depth;
-    // bps.optimization_effort = buffer_insertion_params::until_sat;
-    // buffer_insertion buf_inst( mig, bps );
+      // buffer_insertion_params bps;
+      // bps.assume = legacy_to_realistic( aqfp_ps );
+      // bps.scheduling = buffer_insertion_params::better_depth;
+      // bps.optimization_effort = buffer_insertion_params::until_sat;
+      // buffer_insertion buf_inst( mig, bps );
 
-    // buffered_mig_network buffered_mig;
-    // auto num_buffers = buf_inst.run( buffered_mig );
-    // auto JJ_depth = buf_inst.depth();
-    // auto JJ_count = mig.num_gates() * 6 + num_buffers * 2;
-    // auto JJ_EDP = JJ_depth * JJ_count;
-    // bool bv = verify_aqfp_buffer( buffered_mig, bps.assume, buf_inst.pi_levels() );
+      // buffered_mig_network buffered_mig;
+      // auto num_buffers = buf_inst.run( buffered_mig );
+      // auto JJ_depth = buf_inst.depth();
+      // auto JJ_count = mig.num_gates() * 6 + num_buffers * 2;
+      // auto JJ_EDP = JJ_depth * JJ_count;
+      // bool bv = verify_aqfp_buffer( buffered_mig, bps.assume, buf_inst.pi_levels() );
 
-    // std::cout << "num_buffers : " << num_buffers << std::endl;
-    // std::cout << "JJ_depth    : " << JJ_depth << std::endl;
-    // std::cout << "JJ_count    : " << JJ_count << std::endl;
-    // std::cout << "JJ_EDP      : " << JJ_EDP << std::endl;
-    // std::cout << "bv          : " << bv << std::endl;
-    // bool cec = abc_cec_impl( buffered_mig, benchmark_aqfp_path( benchmark ) );
-    // Carry out Refactoring: This process can identify and replace certain sub-networks with more optimized structures.
-    // refactoring( fanout_mig, resyn );
-    // fanout_mig = cleanup_dangling( fanout_mig );
+      // std::cout << "num_buffers : " << num_buffers << std::endl;
+      // std::cout << "JJ_depth    : " << JJ_depth << std::endl;
+      // std::cout << "JJ_count    : " << JJ_count << std::endl;
+      // std::cout << "JJ_EDP      : " << JJ_EDP << std::endl;
+      // std::cout << "bv          : " << bv << std::endl;
+      // bool cec = abc_cec_impl( buffered_mig, benchmark_aqfp_path( benchmark ) );
+      // Carry out Refactoring: This process can identify and replace certain sub-networks with more optimized structures.
+      // refactoring( fanout_mig, resyn );
+      // fanout_mig = cleanup_dangling( fanout_mig );
 
-    auto gates = mig.num_gates();
-    auto depth = d.depth();
+      auto gates = mig.num_gates();
+      auto depth = d.depth();
 
-    // print gates and depth
-    std::cout << "Gates: " << gates << "\n";
-    std::cout << "Depth: " << depth << "\n";
+      // print gates and depth
+      std::cout << "Gates: " << gates << "\n";
+      std::cout << "Depth: " << depth << "\n";
 
-    /* Write out the optimized MIG */
-    write_verilog( mig, out_filename);
+      /* Write out the optimized MIG */
+      write_verilog( mig, out_filename);
 
 
-    // replace *.v with *.aig in out_filename
-    out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
-    out_filename_aig += ".aig";
+      // replace *.v with *.aig in out_filename
+      out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
+      out_filename_aig += ".aig";
 
-    aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
-    write_aiger( aig_out, out_filename_aig );
+      aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
+      write_aiger( aig_out, out_filename_aig );
 
-    // continue running the script
+      // continue running the script
 
-    std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
-    std::cout << "Output files are: ";
-    std::cout << out_filename << " and " << out_filename_aig;
-    std::cout << "\n********** END **********\n\n";
+      std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
+      std::cout << "Output files are: ";
+      std::cout << out_filename << " and " << out_filename_aig;
+      std::cout << "\n********** END **********\n\n";
+    }
 
-    if (argc == 9)
+    else if (argc == 9) // do passes as user requests
     {
       // until user select 'n'
       while(true) {
         // ask the user if they want to continue running the script
         std::string user_input;
-        std::cout << "Do you want to continue running the script? (y/n): ";
+        std::cout << "Do you want to continue running the script? (y/n):" << std::endl;
         std::cin >> user_input;
         if (user_input == "y")
         {
           std::string seed;
-          std::cout << "Please enter the random seed to be used for the run: ";
+          // including newline
+          std::cout << "Please enter the random seed to be used for the run:" << std::endl;
           std::cin >> seed;
 
           // decompress compress  flag
           std::string compress_decompress_flag;
-          std::cout << "Please enter the compress_decompress_flag (0x1: suppress compression, 0x2: suppress decompression): ";
+          std::cout << "Please enter the compress_decompress_flag (0x1: suppress compression, 0x2: suppress decompression):" << std::endl;
+          ;
           std::cin >> compress_decompress_flag;
 
           // script_id
           std::string script_id;
-          std::cout << "Please enter the script_id: ";
+          std::cout << "Please enter the script_id:" << std::endl;
+          ;
           std::cin >> script_id;
 
           exp_ps.random_seed = std::stoul(seed);
@@ -201,6 +207,7 @@ int main( int argc, char* argv[] )
           exp_ps.compress_decompress_flag = std::stoul(compress_decompress_flag);
 
           mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+          depth_view d( mig );
 
           auto gates = mig.num_gates();
           auto depth = d.depth();
@@ -208,6 +215,21 @@ int main( int argc, char* argv[] )
           // print gates and depth
           std::cout << "Gates: " << gates << "\n";
           std::cout << "Depth: " << depth << "\n";
+
+          /* Write out the optimized MIG */
+          write_verilog( mig, out_filename );
+
+          // replace *.v with *.aig in out_filename
+          out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
+          out_filename_aig += ".aig";
+
+          aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
+          write_aiger( aig_out, out_filename_aig );
+
+          std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
+          std::cout << "Output files are: ";
+          std::cout << out_filename << " and " << out_filename_aig;
+          std::cout << "\n********** END **********\n\n";
       }
       else
       {
