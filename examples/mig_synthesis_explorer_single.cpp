@@ -199,8 +199,13 @@ int main( int argc, char* argv[] )
           // script_id
           std::string script_id;
           std::cout << "Please enter the script_id:" << std::endl;
-          ;
+          
           std::cin >> script_id;
+
+          // out filename
+          std::string out_filename;
+          std::cout << "Please enter the output verilog netlist aboslute filepath:" << std::endl;
+          std::cin >> out_filename;
 
           exp_ps.random_seed = std::stoul(seed);
           exp_ps.script_id = std::stoul(script_id);
