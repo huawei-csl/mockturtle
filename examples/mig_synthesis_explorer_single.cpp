@@ -95,6 +95,11 @@ int main( int argc, char* argv[] )
     ps.required_time = std::numeric_limits<double>::max();
     mig_network mig = map( aig, exact_lib, ps );
 
+    // cleanup after loading from files
+    rewrite_params rps;
+    rewrite( mig, exact_lib, rps );
+    mig = cleanup_dangling( mig );
+
     explorer_params exp_ps;
     explorer_stats exp_st;
     exp_ps.num_restarts = 1;
