@@ -15,6 +15,12 @@ optimization.
 
 [Read the full documentation.](http://mockturtle.readthedocs.io/en/latest/?badge=latest)
 
+## About this fork
+
+This repository is a fork of the original mockturtle project: https://github.com/lsils/mockturtle
+
+At the time this fork was created, an interactive CLI for mockturtle was not available, so we implemented our own here.
+
 ## Example
 
 The following code snippet reads an AIG from an Aiger file, enumerates all cuts
@@ -49,4 +55,3 @@ mockturtle is part of the [EPFL logic synthesis](https://lsi.epfl.ch/page-138455
 chmod +x build.sh
 ./build.sh
 ```
-
