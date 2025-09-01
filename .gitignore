@@ -8,3 +8,5 @@ build-*/
 
 docs/_build
 docs/doxyxml
+\n+# Ignore large static archive that must not be pushed to GitHub
+lib/abc_static/libabc.a
