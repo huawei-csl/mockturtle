@@ -22,6 +22,9 @@
 # sys.path.insert(0, os.path.abspath('.'))
 
 
+import subprocess
+import os
+
 # -- General configuration ------------------------------------------------
 
 # If your documentation needs a minimal Sphinx version, state it here.
@@ -172,8 +175,6 @@ texinfo_documents = [
 
 # -- Options for breathe --------------------------------------------------
 
-import subprocess, os
-
 read_the_docs_build = os.environ.get('READTHEDOCS', None) == 'True'
 
 if read_the_docs_build:
@@ -186,7 +187,6 @@ breathe_default_project = "mockturtle"
 
 from docutils import nodes
 from docutils.parsers.rst import Directive
-from sphinx import addnodes
 import xml.etree.ElementTree as ET
 
 class DocOverviewTableDirective(Directive):
