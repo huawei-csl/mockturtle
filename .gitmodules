@@ -1,0 +1,3 @@
+[submodule "ext/abc"]
+	path = ext/abc
+	url = https://github.com/lsils/abc-staticlib.git
