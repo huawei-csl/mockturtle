@@ -3,7 +3,7 @@
 [![Actions Status](https://github.com/lsils/mockturtle/workflows/Windows%20CI/badge.svg)](https://github.com/lsils/mockturtle/actions)
 [![Coverage Status](https://codecov.io/gh/lsils/mockturtle/branch/master/graph/badge.svg?token=KSC1MP2VCM)](https://codecov.io/gh/lsils/mockturtle)
 [![Documentation Status](https://readthedocs.org/projects/mockturtle/badge/?version=latest)](http://mockturtle.readthedocs.io/en/latest/?badge=latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: BSD-3-Clause-Clear](https://img.shields.io/badge/License-BSD--3--Clause--Clear-blue.svg)](LICENSE.md)
 
 # mockturtle
 
@@ -15,11 +15,16 @@ optimization.
 
 [Read the full documentation.](http://mockturtle.readthedocs.io/en/latest/?badge=latest)
 
-## About this fork
+## About This Fork
 
 This repository is a fork of the original mockturtle project: https://github.com/lsils/mockturtle
 
-At the time this fork was created, an interactive CLI for mockturtle was not available, so we implemented our own here.
+This fork may diverge from upstream in functionality and packaging.
+Notably, at the time this fork was created, an interactive CLI for
+mockturtle was not available upstream, so we implemented our own here.
+For general concepts and algorithms, the upstream documentation remains a
+useful reference, but fork-specific behavior is documented in this
+repository.
 
 ## Example
 
@@ -55,3 +60,9 @@ mockturtle is part of the [EPFL logic synthesis](https://lsi.epfl.ch/page-138455
 chmod +x build.sh
 ./build.sh
 ```
+
+## License
+
+- This fork is released under the BSD-3-Clause-Clear license. See `ext/oss_eda_base/ext/oss_eda_flow_scripts/synth/mockturtle/LICENSE.md`.
+- The original mockturtle project is MIT-licensed. For reference, see `ext/oss_eda_base/ext/oss_eda_flow_scripts/synth/mockturtle/original_license.md` and the upstream repository.
+- This repository includes third-party components that may have their own licenses (for example, under `ext/` and `lib/`). Please refer to the respective directories/files for their license terms.
