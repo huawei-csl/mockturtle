@@ -15,6 +15,44 @@
 using namespace mockturtle;
 
 
+void export_mig( mockturtle::mig_network const& mig )
+{
+  std::cout << "===MIG_BEGIN===\n";
+
+  mig.foreach_node( [&]( auto n )
+  {
+    auto id = mig.node_to_index( n );
+
+    if ( mig.is_constant( n ) )
+    {
+      std::cout << "NODE " << id << " CONST\n";
+    }
+    else if ( mig.is_pi( n ) )
+    {
+      std::cout << "NODE " << id << " PI\n";
+    }
+    else
+    {
+      std::cout << "NODE " << id << " MAJ";
+
+      mig.foreach_fanin( n, [&]( auto const& f )
+      {
+        auto child = mig.get_node( f );
+        auto child_id = mig.node_to_index( child );
+        bool inv = mig.is_complemented( f );
+
+        std::cout << " " << child_id << ":" << inv;
+      });
+
+      std::cout << "\n";
+    }
+  });
+
+  std::cout << "===MIG_END===\n";
+}
+
+
+
 int main( int argc, char* argv[] )
 {
   if ( (argc != 4) && (argc != 8) && (argc != 9) )
@@ -254,42 +292,5 @@ int main( int argc, char* argv[] )
       return 0;
     }
 
-}
-
-
-void export_mig( mockturtle::mig_network const& mig )
-{
-  std::cout << "===MIG_BEGIN===\n";
-
-  mig.foreach_node( [&]( auto n )
-  {
-    auto id = mig.node_to_index( n );
-
-    if ( mig.is_constant( n ) )
-    {
-      std::cout << "NODE " << id << " CONST\n";
-    }
-    else if ( mig.is_pi( n ) )
-    {
-      std::cout << "NODE " << id << " PI\n";
-    }
-    else
-    {
-      std::cout << "NODE " << id << " MAJ";
-
-      mig.foreach_fanin( n, [&]( auto const& f )
-      {
-        auto child = mig.get_node( f );
-        auto child_id = mig.node_to_index( child );
-        bool inv = mig.is_complemented( f );
-
-        std::cout << " " << child_id << ":" << inv;
-      });
-
-      std::cout << "\n";
-    }
-  });
-
-  std::cout << "===MIG_END===\n";
 }
 
