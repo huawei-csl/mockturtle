@@ -116,6 +116,7 @@ int main( int argc, char* argv[] )
     if (argc != 9) // do one pass
     {
       mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+      export_mig( mig );
       depth_view d( mig );
 
       
@@ -217,6 +218,7 @@ int main( int argc, char* argv[] )
           exp_ps.compress_decompress_flag = std::stoul(compress_decompress_flag);
 
           mig = deepsyn_aqfp( mig, exp_ps, &exp_st );
+          export_mig( mig );
           depth_view d( mig );
 
           auto gates = mig.num_gates();
@@ -253,3 +255,41 @@ int main( int argc, char* argv[] )
     }
 
 }
+
+
+void export_mig( mockturtle::mig_network const& mig )
+{
+  std::cout << "===MIG_BEGIN===\n";
+
+  mig.foreach_node( [&]( auto n )
+  {
+    auto id = mig.node_to_index( n );
+
+    if ( mig.is_constant( n ) )
+    {
+      std::cout << "NODE " << id << " CONST\n";
+    }
+    else if ( mig.is_pi( n ) )
+    {
+      std::cout << "NODE " << id << " PI\n";
+    }
+    else
+    {
+      std::cout << "NODE " << id << " MAJ";
+
+      mig.foreach_fanin( n, [&]( auto const& f )
+      {
+        auto child = mig.get_node( f );
+        auto child_id = mig.node_to_index( child );
+        bool inv = mig.is_complemented( f );
+
+        std::cout << " " << child_id << ":" << inv;
+      });
+
+      std::cout << "\n";
+    }
+  });
+
+  std::cout << "===MIG_END===\n";
+}
+
