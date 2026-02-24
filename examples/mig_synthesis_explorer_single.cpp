@@ -48,6 +48,16 @@ void export_mig( mockturtle::mig_network const& mig )
     }
   });
 
+  std::cout << "===MIG_OUTPUTS===\n";
+  mig.foreach_po( [&]( auto const& f )
+  {
+    auto node = mig.get_node( f );
+    auto id = mig.node_to_index( node );
+    bool inv = mig.is_complemented( f );
+
+    std::cout << "OUTPUT " << id << ":" << inv << "\n";
+  });
+
   std::cout << "===MIG_END===\n";
 }
 
