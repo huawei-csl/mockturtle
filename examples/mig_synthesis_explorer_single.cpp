@@ -221,6 +221,15 @@ int main( int argc, char* argv[] )
       aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
       write_aiger( aig_out, out_filename_aig );
 
+      {
+        auto mig_new = mig;
+        rewrite( mig_new, exact_lib, rps );
+        mig_new = cleanup_dangling( mig_new );
+        std::string out_filename_new_aig = out_filename.substr( 0, out_filename.size() - 2 ) + "_new.aig";
+        aig_network aig_out_new = cleanup_dangling<mig_network, aig_network>( mig_new );
+        write_aiger( aig_out_new, out_filename_new_aig );
+      }
+
       // continue running the script
 
       std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
@@ -285,6 +294,15 @@ int main( int argc, char* argv[] )
 
           aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
           write_aiger( aig_out, out_filename_aig );
+
+          {
+            auto mig_new = mig;
+            rewrite( mig_new, exact_lib, rps );
+            mig_new = cleanup_dangling( mig_new );
+            std::string out_filename_new_aig = out_filename.substr( 0, out_filename.size() - 2 ) + "_new.aig";
+            aig_network aig_out_new = cleanup_dangling<mig_network, aig_network>( mig_new );
+            write_aiger( aig_out_new, out_filename_new_aig );
+          }
 
           std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
           std::cout << "Output files are: ";
