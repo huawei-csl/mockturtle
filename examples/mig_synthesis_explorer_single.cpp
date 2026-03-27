@@ -301,6 +301,7 @@ int main( int argc, char* argv[] )
             mig_new = cleanup_dangling( mig_new );
             std::string out_filename_new_aig = out_filename.substr( 0, out_filename.size() - 2 ) + "_new.aig";
             aig_network aig_out_new = cleanup_dangling<mig_network, aig_network>( mig_new );
+            aig_out = cleanup_dangling( aig_out );  
             write_aiger( aig_out_new, out_filename_new_aig );
           }
 
