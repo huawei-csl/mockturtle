@@ -4,6 +4,7 @@
 #include <mockturtle/views/fanout_view.hpp>
 #include <lorina/aiger.hpp>
 #include <mockturtle/algorithms/node_resynthesis/sop_factoring.hpp>
+#include <mockturtle/algorithms/mapper.hpp>
 
 #include <lorina/diagnostics.hpp>
 
@@ -218,8 +219,25 @@ int main( int argc, char* argv[] )
       out_filename_aig = out_filename.substr( 0, out_filename.size() - 2 );
       out_filename_aig += ".aig";
 
+      // Original baseline AIG (unchanged)
       aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
       write_aiger( aig_out, out_filename_aig );
+
+      // --- New: cut-based mapping variants ---
+      for (int k : {5, 6, 7})
+      {
+        map_params ps_map;
+        map_stats st_map;
+        ps_map.cut_enumeration_ps.cut_size = k;
+
+        aig_network aig_mapped = map<mig_network, aig_network>( mig, ps_map, &st_map );
+        aig_mapped = cleanup_dangling( aig_mapped );
+
+        std::string out_filename_aig_k = out_filename.substr( 0, out_filename.size() - 2 );
+        out_filename_aig_k += "_cut_" + std::to_string(k) + ".aig";
+
+        write_aiger( aig_mapped, out_filename_aig_k );
+      }
 
       // continue running the script
 
@@ -285,6 +303,21 @@ int main( int argc, char* argv[] )
 
           aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
           write_aiger( aig_out, out_filename_aig );
+
+          for (int k : {5, 6, 7})
+          {
+            map_params ps_map;
+            map_stats st_map;
+            ps_map.cut_enumeration_ps.cut_size = k;
+
+            aig_network aig_mapped = map<mig_network, aig_network>( mig, ps_map, &st_map );
+            aig_mapped = cleanup_dangling( aig_mapped );
+
+            std::string out_filename_aig_k = out_filename.substr( 0, out_filename.size() - 2 );
+            out_filename_aig_k += "_cut_" + std::to_string(k) + ".aig";
+
+            write_aiger( aig_mapped, out_filename_aig_k );
+          }
 
           std::cout << "Mockturtle-based synthesis script has been run successfully!\n";
           std::cout << "Output files are: ";
