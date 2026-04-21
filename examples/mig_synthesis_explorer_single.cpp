@@ -5,6 +5,7 @@
 #include <lorina/aiger.hpp>
 #include <mockturtle/algorithms/node_resynthesis/sop_factoring.hpp>
 #include <mockturtle/algorithms/mapper.hpp>
+#include <mockturtle/algorithms/node_resynthesis/xag_npn.hpp>
 
 #include <lorina/diagnostics.hpp>
 
@@ -223,15 +224,23 @@ int main( int argc, char* argv[] )
       aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
       write_aiger( aig_out, out_filename_aig );
 
-      // --- New: cut-based mapping variants ---
+      // XAG resynthesis library (correct replacement)
+      xag_npn_resynthesis<xag_network> xag_resyn;
+      exact_library<xag_network> xag_lib( xag_resyn );
+
+      // --- New: cut-based mapping variants (via XAG) ---
       for (int k : {5, 6, 7})
       {
         map_params ps_map;
         map_stats st_map;
         ps_map.cut_enumeration_ps.cut_size = k;
 
-        aig_network aig_mapped = map<mig_network, aig_network>( mig, ps_map, &st_map );
-        aig_mapped = cleanup_dangling( aig_mapped );
+        // MIG ? XAG
+        xag_network xag = map( mig, xag_lib, ps_map, &st_map );
+        xag = cleanup_dangling( xag );
+
+        // XAG ? AIG
+        aig_network aig_mapped = cleanup_dangling<xag_network, aig_network>( xag );
 
         std::string out_filename_aig_k = out_filename.substr( 0, out_filename.size() - 2 );
         out_filename_aig_k += "_cut_" + std::to_string(k) + ".aig";
@@ -304,14 +313,23 @@ int main( int argc, char* argv[] )
           aig_network aig_out = cleanup_dangling<mig_network, aig_network>( mig );
           write_aiger( aig_out, out_filename_aig );
 
+          // XAG resynthesis library (correct replacement)
+          xag_npn_resynthesis<xag_network> xag_resyn;
+          exact_library<xag_network> xag_lib( xag_resyn );
+
+          // --- New: cut-based mapping variants (via XAG) ---
           for (int k : {5, 6, 7})
           {
             map_params ps_map;
             map_stats st_map;
             ps_map.cut_enumeration_ps.cut_size = k;
 
-            aig_network aig_mapped = map<mig_network, aig_network>( mig, ps_map, &st_map );
-            aig_mapped = cleanup_dangling( aig_mapped );
+            // MIG ? XAG
+            xag_network xag = map( mig, xag_lib, ps_map, &st_map );
+            xag = cleanup_dangling( xag );
+
+            // XAG ? AIG
+            aig_network aig_mapped = cleanup_dangling<xag_network, aig_network>( xag );
 
             std::string out_filename_aig_k = out_filename.substr( 0, out_filename.size() - 2 );
             out_filename_aig_k += "_cut_" + std::to_string(k) + ".aig";
