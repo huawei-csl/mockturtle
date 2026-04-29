@@ -318,7 +318,7 @@ int main( int argc, char* argv[] )
           exact_library<xag_network> xag_lib( xag_resyn );
 
           // --- New: cut-based mapping variants (via XAG) ---
-          for (int k : {5, 6, 7})
+          for (int k : {5})
           {
             map_params ps_map;
             map_stats st_map;
